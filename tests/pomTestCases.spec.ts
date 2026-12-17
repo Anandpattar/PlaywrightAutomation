@@ -4,6 +4,13 @@ import dotenv from "dotenv";
 import testdata from "./testdata/testdata.json";
 import { DashboardPage } from "./pages/DashboardPage";
 dotenv.config({ path: './tests/testdata/.env' });
+
+test.use({
+    storageState: {
+        cookies: [],
+        origins: []
+    }
+});
 test("verifylogin to orangeHrm app",async ({page})=>{
    
   const loginpage=new LoginPage(page);

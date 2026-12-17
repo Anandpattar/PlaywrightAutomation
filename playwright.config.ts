@@ -25,7 +25,7 @@ export default defineConfig({
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-     storageState:"playwright/.auth/user.json",
+//     storageState:"playwright/.auth/user.json",
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://localhost:3000',
       httpCredentials:{
@@ -39,24 +39,53 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Authentication setup
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'],
-          storageState: 'playwright/.auth/user.json'
-       },
-     
+        name: 'setup',
+        testMatch: '**/auth.setup.ts',
+        use: {
+            ...devices['Desktop Chrome']
+        },
     },
 
+    // Normal test cases
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+        name: 'chromium',
+        testIgnore: '**/authenticated/**',
+        use: {
+            ...devices['Desktop Chrome']
+        },
     },
 
+    // Authenticated test cases
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+        name: 'chromium-auth',
+        testMatch: '**/authenticated/**/*.spec.ts',
+        dependencies: ['setup'],
+        use: {
+            ...devices['Desktop Chrome'],
+            storageState: 'playwright/.auth/user.json'
+        },
     },
 
+    // Firefox
+    {
+        name: 'firefox',
+        testIgnore: '**/authenticated/**',
+        use: {
+            ...devices['Desktop Firefox']
+        },
+    },
+
+    // WebKit
+    {
+        name: 'webkit',
+        testIgnore: '**/authenticated/**',
+        use: {
+            ...devices['Desktop Safari']
+        },
+    },
+    
     /* Test against mobile viewports. */
     // {
     //   name: 'Mobile Chrome',
